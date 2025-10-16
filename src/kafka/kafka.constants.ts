@@ -1,0 +1,2 @@
+export const KAFKA_SERVICE = "KAFKA_SERVICE";
+export const KAFKA_EVENTS = "KAFKA_EVENTS";

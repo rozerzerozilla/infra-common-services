@@ -1,14 +1,15 @@
 {
   "compilerOptions": {
     "resolveJsonModule": true,
-    "module": "ESNext",
+    "target": "es2015",
+    "module": "commonjs",
+    "strict": true,
     "moduleResolution": "node",
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
-    "target": "ES2021",
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
@@ -21,9 +22,8 @@
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
-    "declarationMap": true,
-    "strict": true,
+    "declarationMap": true
   },
-  "exclude": ["node_modules", "dist"],
-  "include": ["src"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
