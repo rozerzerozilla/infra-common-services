@@ -24,7 +24,7 @@ export class AesModule {
                 transport: Transport.GRPC,
                 options: {
                   package: "aes",
-                  protoPath: join(process.cwd(), "/aes/protos/aes.proto"),
+                  protoPath: join(__dirname, "/protos/aes.proto"),
                   url: url || "localhost:50051",
                   maxReceiveMessageLength: 32 * 1024 * 1024,
                   maxSendMessageLength: 32 * 1024 * 1024,

@@ -1,35 +1,56 @@
 // src/logger/logger.service.ts
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { createLogger, format, transports } from "winston";
+import { createLogger, format, transports, Logger } from "winston";
 import LokiTransport from "winston-loki";
 import { LokiTransportOptions } from "./monitor.dto";
+import { MonitorModuleOptions } from "./monitor.interface";
 
 @Injectable()
 export class LokiLoggerService {
-  private readonly configService = new ConfigService();
-  private readonly logger = createLogger({
-    level: "info",
-    format: format.combine(format.timestamp(), format.json()),
-    transports: [
-      new LokiTransport({
-        host: this.configService.get("LOKI_HOST", "http://loki:3100"),
-        labels: { job: "yellow-rock" },
-        json: true,
-      } as LokiTransportOptions),
-      new transports.Console(), // Optional: Log to console as well
-    ],
-  });
+  private readonly logger:Logger;
+  constructor(
+    private readonly configService: ConfigService,
+    @Inject('MONITOR_OPTIONS') private readonly options: MonitorModuleOptions
+  ) {
+    const lokiUrl =
+      this.configService.get<string>("LOKI_URL") || this.options.lokiUrl;
 
-  info(message: string, context?: unknown): void {
-    this.logger.info(message, { context });
+    this.logger = createLogger({
+      transports: [
+        new LokiTransport({
+          host: lokiUrl || "http://localhost:3100" || "http://loki:3100",
+          labels: { service: this.options.serviceName || "unknown-service" },
+          json: true,
+        } as LokiTransportOptions),
+        new transports.Console({
+          format: format.combine(
+            format.colorize(),
+            format.timestamp(),
+            format.printf(
+              ({ level, message, timestamp }) =>
+                `[${timestamp}] ${level}: ${message}`
+            )
+          ),
+        }),
+      ],
+    });
   }
 
-  error(message: string, trace?: string, context?: unknown): void {
-    this.logger.error(message, { trace, context });
+  info(microservice: string, message: string, context?: unknown): void {
+    this.logger.info(message, { context, microservice });
   }
 
-  warn(message: string, context?: unknown): void {
-    this.logger.warn(message, { context });
+  error(
+    microservice: string,
+    message: string,
+    context?: unknown,
+    trace?: string
+  ): void {
+    this.logger.error(message, { trace, context, microservice });
+  }
+
+  warn(microservice: string, message: string, context?: unknown): void {
+    this.logger.warn(message, { context, microservice });
   }
 }
